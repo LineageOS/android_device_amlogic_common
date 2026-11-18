@@ -110,6 +110,7 @@ PRODUCT_PACKAGES += \
     FrameworksOverlayAmlogicTablet \
     LineageSDKOverlayAmlogicTablet \
     SettingsOverlayAmlogicTablet \
+    SettingsProviderOverlayAmlogicTablet \
     SystemUIOverlayAmlogicTablet
 endif
 
