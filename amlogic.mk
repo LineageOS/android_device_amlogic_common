@@ -105,6 +105,12 @@ endif
 PRODUCT_HOST_PACKAGES += \
     res_packer
 
+## OEM Lock
+ifneq ($(TARGET_HAS_TEE),false)
+PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
+    ro.oem_unlock_supported=1
+endif
+
 ## Overlays
 PRODUCT_PACKAGES += \
     FrameworksOverlayAmlogic \
