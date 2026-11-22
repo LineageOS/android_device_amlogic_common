@@ -63,8 +63,10 @@ endif
 PRODUCT_PACKAGES += \
     android.hardware.drm-service.clearkey
 
+ifneq ($(TARGET_HAS_TEE),false)
 PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS += \
     $(LOCAL_PATH)/configs/drm/linker.config.json
+endif
 
 ## Gatekeeper
 PRODUCT_PACKAGES += \
