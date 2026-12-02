@@ -10,6 +10,9 @@ else
 PRODUCT_AAPT_PREF_CONFIG := hdpi
 endif
 
+## Architecture
+TARGET_SUPPORTS_32_BIT_APPS := true
+
 ## Audio
 PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
