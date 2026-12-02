@@ -115,8 +115,14 @@ ifeq ($(PRODUCT_USE_DYNAMIC_PARTITIONS), true)
 include vendor/lineage/config/BoardConfigReservedSize.mk
 endif
 
+ifeq ($(WITH_GMS),true)
+SSI_PARTITIONS_FILE_SYSTEM_TYPE := erofs
+else
+SSI_PARTITIONS_FILE_SYSTEM_TYPE := ext4
+endif
+
 $(foreach p, $(call to-upper, $(SSI_PARTITIONS)), \
-    $(eval BOARD_$(p)IMAGE_FILE_SYSTEM_TYPE := ext4) \
+    $(eval BOARD_$(p)IMAGE_FILE_SYSTEM_TYPE := $(SSI_PARTITIONS_FILE_SYSTEM_TYPE)) \
     $(eval TARGET_COPY_OUT_$(p) := $(call to-lower, $(p))))
 
 $(foreach p, $(call to-upper, $(TREBLE_PARTITIONS)), \
