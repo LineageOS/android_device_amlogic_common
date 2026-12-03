@@ -125,6 +125,9 @@
 /dev/cimodule_command0    0666   system       system
 /dev/cimodule_media0      0666   system       system
 
+# DVB API device nodes
+/dev/dvb*                 0666   media        system
+
 # Possible serial
 /dev/ttyS1                0660   bluetooth    bluetooth
 /dev/ttyS2                0660   bluetooth    bluetooth
@@ -210,6 +213,20 @@
 /sys/devices/platform/mtty.0/rfkill/rfkill1            type    0660    bluetooth   bluetooth
 /sys/devices/platform/soc/soc*aml_bt/rfkill/rfkill0    state   0660    bluetooth   bluetooth
 /sys/devices/platform/soc/soc*aml_bt/rfkill/rfkill0    type    0660    bluetooth   bluetooth
+
+# DVB STB
+/sys/class/stb                      demux0_source           0666      media       system
+/sys/class/stb                      demux1_source           0666      media       system
+/sys/class/stb                      demux2_source           0666      media       system
+/sys/class/stb                      source                  0666      media       system
+/sys/class/stb                      asyncfifo0_source       0666      media       system
+/sys/class/stb                      asyncfifo1_source       0666      media       system
+/sys/class/stb                      asyncfifo0_flush_size   0666      media       system
+/sys/class/stb                      asyncfifo1_flush_size   0666      media       system
+/sys/class/stb                      video_pts               0666      media       system
+/sys/class/stb                      audio_pts               0666      media       system
+/sys/class/stb                      dsc0_source             0666      media       system
+/sys/class/stb                      dsc1_source             0666      media       system
 
 # HDMI CEC
 /sys/class/amhdmitx/amhdmitx0       hpd_state               0664      system      system
