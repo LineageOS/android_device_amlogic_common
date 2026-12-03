@@ -61,7 +61,8 @@ endif
 ## Kernel
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 
-BOARD_KERNEL_CMDLINE += androidboot.dtbo_idx=0 hdr_policy=1
+TARGET_DTBO_IDX ?= 0
+BOARD_KERNEL_CMDLINE += androidboot.dtbo_idx=$(TARGET_DTBO_IDX) hdr_policy=1
 ifeq ($(strip $(TARGET_BOOTDEVICE)),usb)
 BOARD_KERNEL_CMDLINE += otg_device=0
 else ifeq ($(strip $(TARGET_USB_DEFAULT_MODE)),host)
