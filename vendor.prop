@@ -18,7 +18,9 @@ ro.surface_flinger.max_graphics_height=1080
 ro.surface_flinger.max_graphics_width=1920
 ro.surface_flinger.update_device_product_info_on_hotplug_reconnect=1
 ro.vendor.platform.hdmi.device_type=4
+ro.vendor.platform.hdmi.vendor_id=1877008
 ro.vendor.platform.has.mbxuimode=true
+ro.vendor.platform.need.bench.promote=true
 
 ## Media
 ro.media.maxmem=629145600
