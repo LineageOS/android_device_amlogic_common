@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d3da11b7_c23bd1ca",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 13648
+      },
+      "writtenOn": "2026-12-08T00:43:02Z",
+      "side": 1,
+      "message": "Please pick https://review.lineageos.org/q/I70582f114ab69684424aac41fbeb78fa7cc04847 instead.",
+      "revId": "44716033f76e0ce86f8f2a47a170ec4cc0daaef8",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
