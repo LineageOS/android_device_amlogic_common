@@ -12,7 +12,7 @@ drm.service.enabled=1
 ## Graphics
 persist.sys.hdmi.keep_awake=false
 persist.vendor.sys.hdmionly=true
-ro.hardware.egl=mali
+ro.hardware.egl?=mali
 ro.hdmi.device_type=4
 ro.surface_flinger.max_graphics_height=1080
 ro.surface_flinger.max_graphics_width=1920
