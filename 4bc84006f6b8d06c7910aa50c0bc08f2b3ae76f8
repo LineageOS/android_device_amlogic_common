@@ -70,6 +70,30 @@
       },
       "revId": "4bc84006f6b8d06c7910aa50c0bc08f2b3ae76f8",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a790fe79_eb52fbe7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 13648
+      },
+      "writtenOn": "2026-12-08T00:29:38Z",
+      "side": 1,
+      "message": "Not sure what that setting does, but we can make a follow-up later. Make sure this really does what the commit message says.",
+      "parentUuid": "930da1c3_cb1444f3",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 10,
+        "endChar": 9
+      },
+      "revId": "4bc84006f6b8d06c7910aa50c0bc08f2b3ae76f8",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
