@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- The app is device/lineage/atv/apps/RemoteButtons; this adds the Google TV remote programmer -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.remotebuttons">
+
+    <application>
+        <meta-data
+            android:name="org.lineageos.remotebuttons.programmer.google"
+            android:value="org.lineageos.remotebuttons.remote.google.GoogleRemoteProgrammer$Factory" />
+    </application>
+</manifest>

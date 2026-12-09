@@ -1,0 +1,19 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// IR remote control for Amlogic devices: device/lineage/atv RemoteButtons, programming Bluetooth
+// remotes that expose the D343BFC0 IR service, with the Xiaomi IR database in Pronto hex
+android_app {
+    name: "AmlogicRemoteButtons",
+    srcs: ["src/**/*.kt"],
+    manifest: "AndroidManifest.xml",
+    sdk_version: "system_current",
+    product_specific: true,
+    privileged: true,
+    privapp_allowlist: ":RemoteButtons_privapp_allowlist",
+    asset_dirs: ["assets"],
+    required: ["default-permissions_org.lineageos.remotebuttons.xml"],
+    static_libs: ["RemoteButtons-core"],
+}
