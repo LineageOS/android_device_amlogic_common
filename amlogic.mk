@@ -93,6 +93,12 @@ PRODUCT_PACKAGES += \
 # ION
 $(call soong_config_set_bool,libion,legacy_impl,true)
 
+# IR
+ifeq ($(PRODUCT_IS_ATV),true)
+PRODUCT_PACKAGES += \
+    AmlogicRemoteButtons
+endif
+
 ## Keymaster
 ifeq ($(TARGET_HAS_TEE),false)
 PRODUCT_PACKAGES += \
