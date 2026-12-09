@@ -96,7 +96,8 @@ $(call soong_config_set_bool,libion,legacy_impl,true)
 # IR
 ifeq ($(PRODUCT_IS_ATV),true)
 PRODUCT_PACKAGES += \
-    AmlogicRemoteButtons
+    AmlogicRemoteButtons \
+    TvSettingsOverlayAmlogic
 endif
 
 ## Keymaster
