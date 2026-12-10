@@ -9,7 +9,12 @@ remotes, keeping its brands, ranks and code set ids:
 
     xiaomi_ir_to_pronto.py \\
         hardware/xiaomi/packages/RemoteButtons/assets/xiaomi_ir.sqlite \\
-        device/amlogic/common/RemoteButtons/assets/google_ir.sqlite
+        device/amlogic/common/packages/RemoteButtons/assets/google_ir.sqlite \\
+        --stock <MiTvSetupCustomizer assets>
+
+The Xiaomi database only keeps the power and volume buttons. With --stock pointing at the assets of
+the stock MiTvSetupCustomizer app it was made from (as in Xiaomi TV Box S firmware), code sets also
+get the input button of the same stock remote.
 
 Bump GoogleRemoteProgrammer's DATABASE version along with --version when the output changes.
 
@@ -41,6 +46,7 @@ import math
 import os
 import sqlite3
 import sys
+import xml.etree.ElementTree as ElementTree
 
 PRONTO_CLOCK_US = 0.241246
 
@@ -268,11 +274,27 @@ def convert(descriptor, key):
 KEYS = ("power", "vol_up", "vol_down")
 
 
+# Stock key id of the input button, see ir_key.xml
+STOCK_INPUT = 111
+
+
+def stock_keys(assets, key_id):
+    """{code set id: key} of the stock remotes with [key_id], from ir_remote_controller.xml."""
+    keys = {}
+    root = ElementTree.parse(os.path.join(assets, "ir_remote_controller.xml")).getroot()
+    for remote in root.iter("remote_controller"):
+        for key in remote.iter("key"):
+            if int(key.findtext("id")) == key_id and key.findtext("pulse"):
+                keys[int(remote.findtext("id"))] = key.findtext("pulse")
+    return keys
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("xiaomi", help="xiaomi_ir.sqlite")
     parser.add_argument("output", help="database to write")
-    parser.add_argument("--version", type=int, default=1, help="PRAGMA user_version to set")
+    parser.add_argument("--version", type=int, default=2, help="PRAGMA user_version to set")
+    parser.add_argument("--stock", help="MiTvSetupCustomizer assets, for input buttons")
     args = parser.parse_args()
 
     if os.path.exists(args.output):
@@ -285,23 +307,26 @@ def main():
         CREATE TABLE type_brand_rank (type INTEGER, brand INTEGER, rank INTEGER);
         CREATE TABLE brand_code_set (type INTEGER, brand INTEGER, code_set INTEGER, rank INTEGER);
         CREATE TABLE code_set (id INTEGER PRIMARY KEY, descriptor TEXT,
-                               power TEXT, vol_up TEXT, vol_down TEXT);
+                               power TEXT, vol_up TEXT, vol_down TEXT, input TEXT);
         CREATE INDEX brand_code_set_idx ON brand_code_set (type, brand, rank);
         """
     )
 
-    converted, failed = 0, 0
+    stock_input = stock_keys(args.stock, STOCK_INPUT) if args.stock else {}
+    converted, failed, inputs = 0, 0, 0
     for row_id, descriptor, *keys in src.execute(
         f"SELECT id, descriptor, {', '.join(KEYS)} FROM code_set ORDER BY id"
     ):
         try:
-            pronto_keys = [convert(descriptor, k) if k else None for k in keys]
+            pronto_keys = [convert(descriptor, k) if k else None
+                           for k in (*keys, stock_input.get(row_id))]
         except (Unsupported, ValueError, IndexError) as e:
             print(f"code set {row_id}: {e!r}, dropped", file=sys.stderr)
             failed += 1
             continue
-        dst.execute("INSERT INTO code_set VALUES (?, NULL, ?, ?, ?)", (row_id, *pronto_keys))
+        dst.execute("INSERT INTO code_set VALUES (?, NULL, ?, ?, ?, ?)", (row_id, *pronto_keys))
         converted += 1
+        inputs += pronto_keys[-1] is not None
 
     dst.executemany("INSERT INTO brand VALUES (?, ?, ?)",
                     src.execute("SELECT id, name, initial FROM brand"))
@@ -317,7 +342,8 @@ def main():
     dst.commit()
     dst.execute("VACUUM")
     dst.close()
-    print(f"{converted} code sets converted, {failed} dropped", file=sys.stderr)
+    print(f"{converted} code sets converted, {failed} dropped, {inputs} with input",
+          file=sys.stderr)
     return 1 if failed else 0
 
 
