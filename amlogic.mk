@@ -97,6 +97,7 @@ $(call soong_config_set_bool,libion,legacy_impl,true)
 ifeq ($(PRODUCT_IS_ATV),true)
 PRODUCT_PACKAGES += \
     AmlogicRemoteButtons \
+    default-permissions_org.lineageos.remotebuttons.xml \
     TvSettingsOverlayAmlogic
 endif
 
