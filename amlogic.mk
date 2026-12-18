@@ -25,9 +25,13 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.audio.output.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.audio.output.xml
 
 PRODUCT_PACKAGES += \
-    AmlogicAudioOutput \
     audio.r_submix.default \
     audio.usb.default
+
+ifeq ($(PRODUCT_IS_ATV),true)
+PRODUCT_PACKAGES += \
+    AmlogicAudioOutput
+endif
 
 ## Bluetooth
 ifeq ($(BOARD_HAVE_BLUETOOTH),false)
@@ -168,6 +172,11 @@ endif
 ## Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)
+
+ifeq ($(PRODUCT_IS_ATV),true)
+PRODUCT_SOONG_NAMESPACES += \
+    $(LOCAL_PATH)/packages
+endif
 
 ## USB
 PRODUCT_COPY_FILES +=  \
