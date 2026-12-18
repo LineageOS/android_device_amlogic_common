@@ -16,5 +16,5 @@ android_app {
     asset_dirs: ["assets"],
     static_libs: ["RemoteButtons-core"],
     // Programs the same remotes in GApps builds
-    overrides: ["TVAxel"],
+    overrides: ["AtvAxel", "TVAxel"],
 }
