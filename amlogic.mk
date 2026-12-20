@@ -78,7 +78,7 @@ endif
 
 ## Gatekeeper
 PRODUCT_PACKAGES += \
-    android.hardware.gatekeeper@1.0-service.software
+    android.hardware.gatekeeper-service.nonsecure
 
 ## Health
 PRODUCT_PACKAGES += \
