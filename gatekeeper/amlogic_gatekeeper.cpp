@@ -1,9 +1,10 @@
 /*
  * SPDX-FileCopyrightText: The Android Open Source Project
+ * SPDX-FileCopyrightText: The LineageOS Project
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#define LOG_TAG "TrustyGateKeeper"
+#define LOG_TAG "AmlogicGateKeeper"
 
 #include <endian.h>
 #include <limits>
@@ -13,8 +14,8 @@
 #include <hardware/hw_auth_token.h>
 
 #include "gatekeeper_ipc.h"
-#include "trusty_gatekeeper.h"
-#include "trusty_gatekeeper_ipc.h"
+#include "amlogic_gatekeeper.h"
+#include "amlogic_gatekeeper_ipc.h"
 
 namespace aidl::android::hardware::gatekeeper {
 
@@ -28,17 +29,19 @@ using ::gatekeeper::VerifyResponse;
 constexpr const uint32_t SEND_BUF_SIZE = 8192;
 constexpr const uint32_t RECV_BUF_SIZE = 8192;
 
-TrustyGateKeeperDevice::TrustyGateKeeperDevice() {
-    int rc = trusty_gatekeeper_connect();
+AmlogicGateKeeperDevice::AmlogicGateKeeperDevice() {
+    int rc = aml_gatekeeper_connect(&ctx_, &session_);
     if (rc < 0) {
-        LOG(ERROR) << "Error initializing trusty session: " << rc;
+        LOG(ERROR) << "Error initializing amlogic session: " << rc;
     }
 
     error_ = rc;
 }
 
-TrustyGateKeeperDevice::~TrustyGateKeeperDevice() {
-    trusty_gatekeeper_disconnect();
+AmlogicGateKeeperDevice::~AmlogicGateKeeperDevice() {
+    if (error_ == 0) {
+        aml_gatekeeper_disconnect(&ctx_, &session_);
+    }
 }
 
 SizedBuffer vec2sized_buffer(const std::vector<uint8_t>& vec) {
@@ -64,7 +67,7 @@ void sizedBuffer2AidlHWToken(SizedBuffer& buffer,
                           std::end(authToken->hmac));
 }
 
-::ndk::ScopedAStatus TrustyGateKeeperDevice::enroll(
+::ndk::ScopedAStatus AmlogicGateKeeperDevice::enroll(
         int32_t uid, const std::vector<uint8_t>& currentPasswordHandle,
         const std::vector<uint8_t>& currentPassword, const std::vector<uint8_t>& desiredPassword,
         GatekeeperEnrollResponse* rsp) {
@@ -100,7 +103,7 @@ void sizedBuffer2AidlHWToken(SizedBuffer& buffer,
     return ndk::ScopedAStatus::ok();
 }
 
-::ndk::ScopedAStatus TrustyGateKeeperDevice::verify(
+::ndk::ScopedAStatus AmlogicGateKeeperDevice::verify(
         int32_t uid, int64_t challenge, const std::vector<uint8_t>& enrolledPasswordHandle,
         const std::vector<uint8_t>& providedPassword, GatekeeperVerifyResponse* rsp) {
     if (error_ != 0) {
@@ -133,7 +136,7 @@ void sizedBuffer2AidlHWToken(SizedBuffer& buffer,
     return ndk::ScopedAStatus::ok();
 }
 
-::ndk::ScopedAStatus TrustyGateKeeperDevice::deleteUser(int32_t uid) {
+::ndk::ScopedAStatus AmlogicGateKeeperDevice::deleteUser(int32_t uid) {
     if (error_ != 0) {
         return ndk::ScopedAStatus(AStatus_fromServiceSpecificError(ERROR_GENERAL_FAILURE));
     }
@@ -153,7 +156,7 @@ void sizedBuffer2AidlHWToken(SizedBuffer& buffer,
     }
 }
 
-::ndk::ScopedAStatus TrustyGateKeeperDevice::deleteAllUsers() {
+::ndk::ScopedAStatus AmlogicGateKeeperDevice::deleteAllUsers() {
     if (error_ != 0) {
         return ndk::ScopedAStatus(AStatus_fromServiceSpecificError(ERROR_GENERAL_FAILURE));
     }
@@ -173,18 +176,19 @@ void sizedBuffer2AidlHWToken(SizedBuffer& buffer,
     }
 }
 
-gatekeeper_error_t TrustyGateKeeperDevice::Send(uint32_t command, const GateKeeperMessage& request,
+gatekeeper_error_t AmlogicGateKeeperDevice::Send(uint32_t command, const GateKeeperMessage& request,
         GateKeeperMessage *response) {
     uint32_t request_size = request.GetSerializedSize();
     if (request_size > SEND_BUF_SIZE)
         return ERROR_INVALID;
-    uint8_t send_buf[SEND_BUF_SIZE];
+    uint8_t send_buf[SEND_BUF_SIZE] = {};
     request.Serialize(send_buf, send_buf + request_size);
 
     // Send it
-    uint8_t recv_buf[RECV_BUF_SIZE];
+    uint8_t recv_buf[RECV_BUF_SIZE] = {};
     uint32_t response_size = RECV_BUF_SIZE;
-    int rc = trusty_gatekeeper_call(command, send_buf, request_size, recv_buf, &response_size);
+    int rc = aml_gatekeeper_call(&session_, command, send_buf, request_size, recv_buf,
+                                 &response_size);
     if (rc < 0) {
         LOG(ERROR) << "error (" << rc << ") calling gatekeeper TA";
         return ERROR_INVALID;

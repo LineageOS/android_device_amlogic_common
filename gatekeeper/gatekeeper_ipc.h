@@ -1,11 +1,11 @@
 /*
  * SPDX-FileCopyrightText: The Android Open Source Project
+ * SPDX-FileCopyrightText: The LineageOS Project
  * SPDX-License-Identifier: Apache-2.0
  */
 
 #pragma once
 
-#define GATEKEEPER_PORT "com.android.trusty.gatekeeper"
 #define GATEKEEPER_MAX_BUFFER_LENGTH 1024
 
 enum gatekeeper_command {

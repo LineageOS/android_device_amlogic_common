@@ -1,86 +1,95 @@
 /*
  * SPDX-FileCopyrightText: The Android Open Source Project
+ * SPDX-FileCopyrightText: The LineageOS Project
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#define LOG_TAG "TrustyGateKeeper"
+#define LOG_TAG "AmlogicGateKeeper"
 
-#include <errno.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
+#include <time.h>
 
 #include <log/log.h>
-#include <trusty/tipc.h>
 
-#include "trusty_gatekeeper_ipc.h"
-#include "gatekeeper_ipc.h"
+#include "amlogic_gatekeeper_ipc.h"
 
-static const char* trusty_device_name = "/dev/trusty-ipc-dev0";
-static int handle_ = 0;
+static const TEEC_UUID kGatekeeperTaUuid = {
+        0x2088528d, 0x102a, 0x4716, {0xb9, 0x40, 0x23, 0xfd, 0x9b, 0xe0, 0x4a, 0xdf}};
 
-void trusty_gatekeeper_set_dev_name(const char* device_name) {
-    trusty_device_name = device_name;
+/* Tells the TA the current boot time, used for its failure record timeouts. */
+#define GK_SET_BOOT_TIME 0x20000
+
+static uint64_t boot_time_ms(void) {
+    struct timespec ts;
+
+    if (clock_gettime(CLOCK_BOOTTIME, &ts) < 0) {
+        return 0;
+    }
+
+    return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
-int trusty_gatekeeper_connect() {
-    int rc = tipc_connect(trusty_device_name, GATEKEEPER_PORT);
-    if (rc < 0) {
-        return rc;
+TEEC_Result aml_gatekeeper_connect(TEEC_Context* ctx, TEEC_Session* session) {
+    TEEC_Operation op;
+    uint32_t origin = 0;
+    TEEC_Result res;
+
+    res = TEEC_InitializeContext(NULL, ctx);
+    if (res != TEEC_SUCCESS) {
+        ALOGD("TEEC_InitializeContext failed with error = %x\n", res);
+        return res;
     }
 
-    handle_ = rc;
-    return 0;
+    res = TEEC_OpenSession(ctx, session, &kGatekeeperTaUuid, TEEC_LOGIN_PUBLIC, NULL, NULL,
+                           &origin);
+    if (res != TEEC_SUCCESS) {
+        ALOGD("TEEC_Opensession failed with code 0x%x origin 0x%x", res, origin);
+        TEEC_FinalizeContext(ctx);
+        return res;
+    }
+
+    uint64_t now = boot_time_ms();
+
+    memset(&op, 0, sizeof(op));
+    op.paramTypes = TEEC_PARAM_TYPES(TEEC_VALUE_INPUT, TEEC_NONE, TEEC_NONE, TEEC_NONE);
+    op.params[0].value.a = (uint32_t)(now >> 32);
+    op.params[0].value.b = (uint32_t)now;
+
+    res = TEEC_InvokeCommand(session, GK_SET_BOOT_TIME, &op, NULL);
+    ALOGD("create id: %d, ctx: %p, ctx: %p\n", session->session_id, session->ctx, ctx);
+
+    return res;
 }
 
-int trusty_gatekeeper_call(uint32_t cmd, void *in, uint32_t in_size, uint8_t *out,
-                           uint32_t *out_size) {
-    if (handle_ == 0) {
-        ALOGE("not connected\n");
-        return -EINVAL;
+TEEC_Result aml_gatekeeper_call(TEEC_Session* session, uint32_t cmd, void* in, uint32_t in_size,
+                                uint8_t* out, uint32_t* out_size) {
+    TEEC_Operation op;
+    uint32_t origin = 0;
+    TEEC_Result res;
+
+    memset(&op, 0, sizeof(op));
+    op.paramTypes = TEEC_PARAM_TYPES(TEEC_MEMREF_TEMP_INPUT, TEEC_MEMREF_TEMP_OUTPUT,
+                                     TEEC_VALUE_OUTPUT, TEEC_NONE);
+    op.params[0].tmpref.buffer = in;
+    op.params[0].tmpref.size = in_size;
+    op.params[1].tmpref.buffer = out;
+    op.params[1].tmpref.size = *out_size;
+
+    ALOGD("id: %d, ctx: %p, cmd: %d\n", session->session_id, session->ctx, cmd);
+
+    res = TEEC_InvokeCommand(session, cmd, &op, &origin);
+    if (res != TEEC_SUCCESS) {
+        ALOGE("Invoke cmd: %u failed with res(%x), ret_orig(%x), return(%d)\n", cmd, res, origin,
+              op.params[2].value.a);
+        return res;
     }
 
-    size_t msg_size = in_size + sizeof(struct gatekeeper_message);
-    struct gatekeeper_message *msg = malloc(msg_size);
-    msg->cmd = cmd;
-    memcpy(msg->payload, in, in_size);
+    *out_size = op.params[2].value.b;
 
-    ssize_t rc = write(handle_, msg, msg_size);
-    free(msg);
-
-    if (rc < 0) {
-        ALOGE("failed to send cmd (%d) to %s: %s\n", cmd,
-                GATEKEEPER_PORT, strerror(errno));
-        return -errno;
-    }
-
-    rc = read(handle_, out, *out_size);
-    if (rc < 0) {
-        ALOGE("failed to retrieve response for cmd (%d) to %s: %s\n",
-                cmd, GATEKEEPER_PORT, strerror(errno));
-        return -errno;
-    }
-
-    if ((size_t) rc < sizeof(struct gatekeeper_message)) {
-        ALOGE("invalid response size (%d)\n", (int) rc);
-        return -EINVAL;
-    }
-
-    msg = (struct gatekeeper_message *) out;
-
-    if ((cmd | GK_RESP_BIT) != msg->cmd) {
-        ALOGE("invalid command (%d)\n", msg->cmd);
-        return -EINVAL;
-    }
-
-    *out_size = ((size_t) rc) - sizeof(struct gatekeeper_message);
-    return rc;
+    return res;
 }
 
-void trusty_gatekeeper_disconnect() {
-    if (handle_ != 0) {
-        tipc_close(handle_);
-    }
+void aml_gatekeeper_disconnect(TEEC_Context* ctx, TEEC_Session* session) {
+    TEEC_CloseSession(session);
+    TEEC_FinalizeContext(ctx);
 }
-
