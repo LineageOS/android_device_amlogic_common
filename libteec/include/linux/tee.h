@@ -414,4 +414,40 @@ struct tee_iocl_supp_send_arg {
  * munmap(): unmaps previously shared memory
  */
 
+/*
+ * Amlogic data pipe extension
+ */
+
+/**
+ * struct tee_ioctl_data_pipe_context - Data pipe argument
+ * @pipe_id:	[in/out] Data pipe identifier
+ * @size:	[in] Size of the data pipe buffer, only used when opening
+ * @reserved:	Reserved
+ * @type:	[in] Data pipe type, TEEC_DATA_PIPE_TYPE_*
+ * @buf_ptr:	[in] User space address of the data buffer
+ * @buf_len:	[in/out] Length of the data buffer, number of bytes
+ *		transferred on return
+ */
+struct tee_ioctl_data_pipe_context {
+	__u32 pipe_id;
+	__u32 size;
+	__u32 reserved;
+	__u32 type;
+	__u64 buf_ptr;
+	__u64 buf_len;
+};
+
+#define TEE_IOC_OPEN_DATA_PIPE		_IOR(TEE_IOC_MAGIC, TEE_IOC_BASE + 8, \
+					     struct tee_ioctl_data_pipe_context)
+#define TEE_IOC_CLOSE_DATA_PIPE		_IOR(TEE_IOC_MAGIC, TEE_IOC_BASE + 9, \
+					     struct tee_ioctl_data_pipe_context)
+#define TEE_IOC_WRITE_PIPE_DATA		_IOR(TEE_IOC_MAGIC, TEE_IOC_BASE + 10, \
+					     struct tee_ioctl_data_pipe_context)
+#define TEE_IOC_READ_PIPE_DATA		_IOR(TEE_IOC_MAGIC, TEE_IOC_BASE + 11, \
+					     struct tee_ioctl_data_pipe_context)
+#define TEE_IOC_LISTEN_DATA_PIPE	_IOR(TEE_IOC_MAGIC, TEE_IOC_BASE + 12, \
+					     __u32)
+#define TEE_IOC_ACCEPT_DATA_PIPE	_IOR(TEE_IOC_MAGIC, TEE_IOC_BASE + 13, \
+					     __u32)
+
 #endif /*__TEE_H*/
