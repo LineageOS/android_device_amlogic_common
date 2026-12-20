@@ -1,0 +1,22 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libteec",
+    vendor: true,
+    srcs: [
+        "src/tee_client_api.c",
+        "src/tee_data_pipe.c",
+        "src/teec_trace.c",
+    ],
+    local_include_dirs: ["include"],
+    export_include_dirs: ["public"],
+    cflags: [
+        "-DBINARY_PREFIX=\"TEEC\"",
+        "-DDEBUGLEVEL_1",
+        "-Wall",
+        "-Werror",
+    ],
+}
