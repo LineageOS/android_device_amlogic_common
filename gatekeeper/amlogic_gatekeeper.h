@@ -1,16 +1,19 @@
 /*
  * SPDX-FileCopyrightText: The Android Open Source Project
+ * SPDX-FileCopyrightText: The LineageOS Project
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#ifndef TRUSTY_GATEKEEPER_H
-#define TRUSTY_GATEKEEPER_H
+#ifndef AMLOGIC_GATEKEEPER_H
+#define AMLOGIC_GATEKEEPER_H
 
 #include <memory>
 
 #include <aidl/android/hardware/gatekeeper/BnGatekeeper.h>
 
 #include <gatekeeper/gatekeeper_messages.h>
+
+#include <tee_client_api.h>
 
 #include "gatekeeper_ipc.h"
 
@@ -29,10 +32,10 @@ using ::gatekeeper::GateKeeperMessage;
 using ::gatekeeper::VerifyRequest;
 using ::gatekeeper::VerifyResponse;
 
-class TrustyGateKeeperDevice : public BnGatekeeper {
+class AmlogicGateKeeperDevice : public BnGatekeeper {
   public:
-    explicit TrustyGateKeeperDevice();
-    ~TrustyGateKeeperDevice();
+    explicit AmlogicGateKeeperDevice();
+    ~AmlogicGateKeeperDevice();
     /**
      * Enrolls password_payload, which should be derived from a user selected pin or password,
      * with the authentication factor private key used only for enrolling authentication
@@ -89,6 +92,8 @@ class TrustyGateKeeperDevice : public BnGatekeeper {
         return Send(GK_DELETE_ALL_USERS, request, response);
     }
 
+    TEEC_Context ctx_ = {};
+    TEEC_Session session_ = {};
     int error_;
 };
 

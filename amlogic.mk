@@ -77,7 +77,10 @@ PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS += \
 endif
 
 ## Gatekeeper
-ifeq ($(TARGET_HAS_TEE),false)
+ifneq ($(TARGET_HAS_TEE),false)
+PRODUCT_PACKAGES += \
+    android.hardware.gatekeeper-service.amlogic
+else
 PRODUCT_PACKAGES += \
     com.android.hardware.gatekeeper.nonsecure
 endif

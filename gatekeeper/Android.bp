@@ -1,27 +1,20 @@
 //
 // SPDX-FileCopyrightText: The Android Open Source Project
+// SPDX-FileCopyrightText: The LineageOS Project
 // SPDX-License-Identifier: Apache-2.0
 //
 
-// WARNING: Everything listed here will be built on ALL platforms,
-// including x86, the emulator, and the SDK.  Modules must be uniquely
-// named (liblights.panda), and must build everywhere, or limit themselves
-// to only building on ARM if they include assembly. Individual makefiles
-// are responsible for having their own logic, for fine-grained control.
-
-package {
-    default_applicable_licenses: ["Android-Apache-2.0"],
-}
-
-cc_defaults {
-    name: "android.hardware.gatekeeper-service.trusty.defaults",
+cc_binary {
+    name: "android.hardware.gatekeeper-service.amlogic",
     vendor: true,
     relative_install_path: "hw",
+    init_rc: ["android.hardware.gatekeeper-service.amlogic.rc"],
+    vintf_fragment_modules: ["android.hardware.gatekeeper-service.amlogic.xml"],
 
     srcs: [
+        "amlogic_gatekeeper.cpp",
+        "amlogic_gatekeeper_ipc.c",
         "service.cpp",
-        "trusty_gatekeeper_ipc.c",
-        "trusty_gatekeeper.cpp",
     ],
 
     cflags: [
@@ -30,59 +23,20 @@ cc_defaults {
         "-Werror",
     ],
 
-    static_libs: [
-        "libgflags",
-    ],
-
     shared_libs: [
         "android.hardware.gatekeeper-V1-ndk",
         "libbase",
         "libbinder_ndk",
         "libgatekeeper",
         "libhardware",
-        "libutils",
         "liblog",
-        "libcutils",
-        "libtrusty",
+        "libteec",
+        "libutils",
     ],
 }
 
-// Gatekeeper HAL binary for Trusty TEE implementation (legacy approach, Non-apex route)
-cc_binary {
-    name: "android.hardware.gatekeeper-service.trusty",
-    defaults: ["android.hardware.gatekeeper-service.trusty.defaults"],
-    init_rc: ["android.hardware.gatekeeper-service.trusty.rc"],
-    vintf_fragment_modules: ["android.hardware.gatekeeper-service.trusty.xml"],
-}
-
-// Gatekeeper HAL service in vendor, enabled by vendor apex.
-// This service is disabled by default and does not package a VINTF fragment.
-// This service can be enabled at boot via vendor apex:
-// - at boot, mount a vendor apex for module `com.android.hardware.gatekeeper`
-// - have the vendor apex init.rc file to start the service when the apex is selected
-// - have the vendor apex package the vintf fragment
-cc_binary {
-    name: "android.hardware.gatekeeper-service.trusty_tee",
-    defaults: ["android.hardware.gatekeeper-service.trusty.defaults"],
-    init_rc: ["android.hardware.gatekeeper-service.trusty_tee.rc"],
-}
-
-prebuilt_etc {
-    name: "android.hardware.gatekeeper-service.trusty_tee.xml",
-    sub_dir: "vintf",
-    vendor: true,
-    src: "android.hardware.gatekeeper-service.trusty.xml",
-}
-
 vintf_fragment {
-    name: "android.hardware.gatekeeper-service.trusty.xml",
-    src: "android.hardware.gatekeeper-service.trusty.xml",
+    name: "android.hardware.gatekeeper-service.amlogic.xml",
+    src: "android.hardware.gatekeeper-service.amlogic.xml",
     vendor: true,
-}
-
-prebuilt_etc {
-    name: "android.hardware.gatekeeper-service.security_vm.xml",
-    src: "android.hardware.gatekeeper-service.security_vm.xml",
-    vendor: true,
-    sub_dir: "vintf",
 }
