@@ -86,7 +86,10 @@ PRODUCT_PACKAGES += \
     android.hardware.fastboot-service.amlogic_recovery
 
 ## Gatekeeper
-ifeq ($(TARGET_HAS_TEE),false)
+ifeq ($(filter false,$(TARGET_HAS_TEE) $(TARGET_SHIPS_GATEKEEPER_TA)),)
+PRODUCT_PACKAGES += \
+    android.hardware.gatekeeper-service.amlogic
+else
 PRODUCT_PACKAGES += \
     com.android.hardware.gatekeeper.nonsecure
 endif
