@@ -76,6 +76,10 @@ PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS += \
     $(LOCAL_PATH)/configs/drm/linker.config.json
 endif
 
+## Dumpstate
+PRODUCT_PACKAGES += \
+    android.hardware.dumpstate-service.amlogic
+
 ## Fastboot
 PRODUCT_PACKAGES += \
     android.hardware.fastboot-service.amlogic_recovery
