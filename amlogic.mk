@@ -130,6 +130,10 @@ endif
 PRODUCT_HOST_PACKAGES += \
     res_packer
 
+## Memtrack
+PRODUCT_PACKAGES += \
+    android.hardware.memtrack-service.amlogic
+
 ## OEM Lock
 ifneq ($(TARGET_HAS_TEE),false)
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
