@@ -80,6 +80,10 @@ endif
 PRODUCT_PACKAGES += \
     android.hardware.dumpstate-service.amlogic
 
+## Fastboot
+PRODUCT_PACKAGES += \
+    android.hardware.fastboot-service.amlogic_recovery
+
 ## Gatekeeper
 ifeq ($(TARGET_HAS_TEE),false)
 PRODUCT_PACKAGES += \
