@@ -95,6 +95,10 @@ PRODUCT_PACKAGES += \
 
 ## HDMI CEC
 ifeq ($(PRODUCT_IS_ATV),true)
+PRODUCT_PACKAGES += \
+    android.hardware.tv.hdmi.cec-service.amlogic \
+    android.hardware.tv.hdmi.connection-service.amlogic
+
 PRODUCT_COPY_FILES +=  \
     frameworks/native/data/etc/android.hardware.hdmi.cec.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.hdmi.cec.xml
 endif
