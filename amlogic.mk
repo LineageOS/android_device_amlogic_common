@@ -143,6 +143,9 @@ PRODUCT_PACKAGES += \
 
 ## OEM Lock
 ifneq ($(TARGET_HAS_TEE),false)
+PRODUCT_PACKAGES += \
+    android.hardware.oemlock-service.amlogic
+
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
     ro.oem_unlock_supported=1
 endif
