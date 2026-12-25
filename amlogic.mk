@@ -76,6 +76,10 @@ PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS += \
     $(LOCAL_PATH)/configs/drm/linker.config.json
 endif
 
+## Dumpstate
+PRODUCT_PACKAGES += \
+    android.hardware.dumpstate-service.amlogic
+
 ## Gatekeeper
 ifeq ($(TARGET_HAS_TEE),false)
 PRODUCT_PACKAGES += \
@@ -173,7 +177,8 @@ endif
 
 ## Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
-    $(LOCAL_PATH)
+    $(LOCAL_PATH) \
+    hardware/amlogic
 
 ifeq ($(PRODUCT_IS_ATV),true)
 PRODUCT_SOONG_NAMESPACES += \

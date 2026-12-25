@@ -4,6 +4,10 @@
     "target_path": "device/amlogic/sepolicy"
   },
   {
+    "repository": "android_hardware_amlogic",
+    "target_path": "hardware/amlogic"
+  },
+  {
     "repository": "android_hardware_amlogic_tools_dtbtool",
     "target_path": "hardware/amlogic/tools/dtbtool"
   },
