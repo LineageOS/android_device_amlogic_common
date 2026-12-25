@@ -76,6 +76,10 @@ PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS += \
     $(LOCAL_PATH)/configs/drm/linker.config.json
 endif
 
+## Fastboot
+PRODUCT_PACKAGES += \
+    android.hardware.fastboot-service.amlogic_recovery
+
 ## Gatekeeper
 ifneq ($(TARGET_HAS_TEE),false)
 PRODUCT_PACKAGES += \
