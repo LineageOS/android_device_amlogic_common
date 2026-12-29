@@ -134,6 +134,10 @@ endif
 PRODUCT_HOST_PACKAGES += \
     res_packer
 
+## Media
+PRODUCT_PACKAGES += \
+    android.hardware.media.c2@1.2-service
+
 ## Memtrack
 PRODUCT_PACKAGES += \
     android.hardware.memtrack-service.amlogic
