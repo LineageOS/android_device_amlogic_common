@@ -40,7 +40,8 @@ PRODUCT_PROPERTY_OVERRIDES += \
 else
 PRODUCT_PACKAGES += \
     audio.bluetooth.default \
-    android.hardware.bluetooth.audio-impl
+    android.hardware.bluetooth.audio-impl \
+    android.hardware.bluetooth@1.1-service.amlogic
 
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.vendor.autoconnectbt.btclass=50c \
